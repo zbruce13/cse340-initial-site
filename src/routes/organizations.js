@@ -1,3 +1,4 @@
+
 import express from "express";
 import { body } from "express-validator";
 
@@ -20,17 +21,37 @@ const organizationValidation = [
     .trim()
     .notEmpty()
     .withMessage("Organization name is required.")
+    .bail()
     .isLength({ min: 3, max: 100 })
     .withMessage("Organization name must be between 3 and 100 characters."),
+
+  body("description")
+    .optional({ checkFalsy: true })
+    .trim(),
+
+  body("contact_email")
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 255 })
+    .withMessage("Email cannot exceed 255 characters.")
+    .bail()
+    .isEmail()
+    .withMessage("Please enter a valid email address."),
+
+  body("logo_filename")
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 255 })
+    .withMessage("Logo filename cannot exceed 255 characters."),
 ];
 
-// Display all organizations (available to everyone)
+// Display all organizations
 router.get("/", buildOrganizations);
 
-// Display new organization form (admin only)
+// Display new organization form
 router.get("/new", requireRole("admin"), buildNewOrganization);
 
-// Process new organization form (admin only)
+// Create organization
 router.post(
   "/new",
   requireRole("admin"),
@@ -38,10 +59,10 @@ router.post(
   createNewOrganization
 );
 
-// Display edit organization form (admin only)
+// Display edit organization form
 router.get("/edit/:id", requireRole("admin"), buildEditOrganization);
 
-// Process edit organization form (admin only)
+// Update organization
 router.post(
   "/edit/:id",
   requireRole("admin"),
@@ -49,7 +70,7 @@ router.post(
   updateExistingOrganization
 );
 
-// Display one organization (available to everyone)
+// Display organization details
 router.get("/:id", buildOrganizationDetails);
 
 export default router;

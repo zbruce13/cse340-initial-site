@@ -1,3 +1,4 @@
+
 import express from "express";
 import { body } from "express-validator";
 
@@ -22,15 +23,40 @@ const projectValidation = [
     .trim()
     .notEmpty()
     .withMessage("Project name is required.")
+    .bail()
     .isLength({ min: 3, max: 100 })
     .withMessage("Project name must be between 3 and 100 characters."),
+
+  body("description")
+    .trim()
+    .notEmpty()
+    .withMessage("Project description is required."),
+
+  body("organization_id")
+    .trim()
+    .notEmpty()
+    .withMessage("Please select an organization.")
+    .bail()
+    .isInt({ min: 1 })
+    .withMessage("Please select a valid organization."),
+
+  body("location")
+    .trim()
+    .isLength({ max: 200 })
+    .withMessage("Location cannot exceed 200 characters."),
+
+  body("project_date")
+    .optional({ checkFalsy: true })
+    .isISO8601({ strict: true })
+    .withMessage("Please enter a valid project date."),
 ];
 
-// Display projects (available to everyone)
+// Display projects
 router.get("/", buildProjects);
 
 // Create projects (admin only)
 router.get("/new", requireRole("admin"), buildNewProject);
+
 router.post(
   "/new",
   requireRole("admin"),
@@ -53,6 +79,7 @@ router.post(
 
 // Edit projects (admin only)
 router.get("/edit/:id", requireRole("admin"), buildEditProject);
+
 router.post(
   "/edit/:id",
   requireRole("admin"),
@@ -60,7 +87,7 @@ router.post(
   updateExistingProject
 );
 
-// Project details (available to everyone)
+// Project details
 router.get("/:id", buildProjectDetails);
 
 export default router;

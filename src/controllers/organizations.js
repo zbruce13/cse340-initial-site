@@ -12,29 +12,6 @@ import {
   getProjectsByOrganizationId,
 } from "../models/projects.js";
 
-// Validate additional organization information
-const validateOrganization = (organization) => {
-  const errors = [];
-
-  if (organization.contact_email) {
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailPattern.test(organization.contact_email)) {
-      errors.push("Please enter a valid email address.");
-    }
-
-    if (organization.contact_email.length > 255) {
-      errors.push("Email cannot exceed 255 characters.");
-    }
-  }
-
-  if (organization.logo_filename.length > 255) {
-    errors.push("Logo filename cannot exceed 255 characters.");
-  }
-
-  return errors;
-};
-
 // Display all organizations
 const buildOrganizations = async (req, res, next) => {
   try {
@@ -91,14 +68,9 @@ const createNewOrganization = async (req, res, next) => {
     logo_filename: req.body.logo_filename?.trim() || "",
   };
 
-  const validationErrors = validationResult(req).array().map(
-    (error) => error.msg
-  );
-
-  const errors = [
-    ...validationErrors,
-    ...validateOrganization(organization),
-  ];
+  const errors = validationResult(req)
+    .array()
+    .map((error) => error.msg);
 
   if (errors.length > 0) {
     return res.status(400).render("new-organization", {
@@ -162,14 +134,9 @@ const updateExistingOrganization = async (req, res, next) => {
     logo_filename: req.body.logo_filename?.trim() || "",
   };
 
-  const validationErrors = validationResult(req).array().map(
-    (error) => error.msg
-  );
-
-  const errors = [
-    ...validationErrors,
-    ...validateOrganization(organization),
-  ];
+  const errors = validationResult(req)
+    .array()
+    .map((error) => error.msg);
 
   if (errors.length > 0) {
     return res.status(400).render("edit-organization", {

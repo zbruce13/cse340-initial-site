@@ -18,50 +18,6 @@ import {
   getOrganizations,
 } from "../models/organizations.js";
 
-// Validate additional project information
-const validateProject = (project, organizations) => {
-  const errors = [];
-
-  if (!project.description) {
-    errors.push("Project description is required.");
-  }
-
-  if (!project.organization_id) {
-    errors.push("Please select an organization.");
-  } else if (
-    !organizations.some(
-      (organization) =>
-        String(organization.organization_id) ===
-        String(project.organization_id)
-    )
-  ) {
-    errors.push("Please select a valid organization.");
-  }
-
-  if (project.location.length > 200) {
-    errors.push("Location cannot exceed 200 characters.");
-  }
-
-  if (project.project_date) {
-    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-
-    if (!datePattern.test(project.project_date)) {
-      errors.push("Please enter a valid project date.");
-    } else {
-      const date = new Date(`${project.project_date}T00:00:00`);
-
-      if (
-        Number.isNaN(date.getTime()) ||
-        date.toISOString().slice(0, 10) !== project.project_date
-      ) {
-        errors.push("Please enter a valid project date.");
-      }
-    }
-  }
-
-  return errors;
-};
-
 // Display the next five upcoming projects
 const buildProjects = async (req, res, next) => {
   try {
@@ -129,14 +85,21 @@ const createNewProject = async (req, res, next) => {
   try {
     const organizations = await getOrganizations();
 
-    const validationErrors = validationResult(req).array().map(
-      (error) => error.msg
-    );
+    const errors = validationResult(req)
+      .array()
+      .map((error) => error.msg);
 
-    const errors = [
-      ...validationErrors,
-      ...validateProject(project, organizations),
-    ];
+    // Verify that the selected organization actually exists
+    if (
+      project.organization_id &&
+      !organizations.some(
+        (organization) =>
+          String(organization.organization_id) ===
+          String(project.organization_id)
+      )
+    ) {
+      errors.push("Please select a valid organization.");
+    }
 
     if (errors.length > 0) {
       return res.status(400).render("new-project", {
@@ -211,14 +174,21 @@ const updateExistingProject = async (req, res, next) => {
   try {
     const organizations = await getOrganizations();
 
-    const validationErrors = validationResult(req).array().map(
-      (error) => error.msg
-    );
+    const errors = validationResult(req)
+      .array()
+      .map((error) => error.msg);
 
-    const errors = [
-      ...validationErrors,
-      ...validateProject(project, organizations),
-    ];
+    // Verify that the selected organization actually exists
+    if (
+      project.organization_id &&
+      !organizations.some(
+        (organization) =>
+          String(organization.organization_id) ===
+          String(project.organization_id)
+      )
+    ) {
+      errors.push("Please select a valid organization.");
+    }
 
     if (errors.length > 0) {
       return res.status(400).render("edit-project", {
@@ -305,6 +275,7 @@ const updateProjectCategoryAssignments = async (req, res, next) => {
     }
 
     const categories = await getCategories();
+
     const validCategoryIds = new Set(
       categories.map((category) => String(category.category_id))
     );
