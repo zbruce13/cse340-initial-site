@@ -13,6 +13,48 @@
     <p><a href="/users">View Registered Users</a></p>
   <% } %>
 
+  <section class="volunteer-section">
+    <h2>My Volunteer Projects</h2>
+
+    <% if (volunteerProjects && volunteerProjects.length > 0) { %>
+      <div class="card-grid">
+        <% volunteerProjects.forEach((project) => { %>
+          <article class="card">
+            <h3>
+              <a href="/projects/<%= project.project_id %>">
+                <%= project.project_name %>
+              </a>
+            </h3>
+
+            <p><%= project.description %></p>
+
+            <% if (project.organization_name) { %>
+              <p><strong>Organization:</strong> <%= project.organization_name %></p>
+            <% } %>
+
+            <% if (project.location) { %>
+              <p><strong>Location:</strong> <%= project.location %></p>
+            <% } %>
+
+            <% if (project.project_date) { %>
+              <p>
+                <strong>Date:</strong>
+                <%= new Date(project.project_date).toLocaleDateString() %>
+              </p>
+            <% } %>
+
+            <form action="/projects/remove-volunteer/<%= project.project_id %>" method="POST">
+              <button type="submit">Remove Myself as Volunteer</button>
+            </form>
+          </article>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <p>You haven't signed up to volunteer for any projects yet.</p>
+      <p><a href="/projects">Browse Service Projects</a></p>
+    <% } %>
+  </section>
+
   <p><a href="/account/logout">Log Out</a></p>
 </main>
 

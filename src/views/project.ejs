@@ -46,6 +46,39 @@
   </section>
 
   <section class="page-intro">
+    <h2>Volunteer for This Project</h2>
+
+    <% if (currentUser) { %>
+
+      <% if (isVolunteer) { %>
+        <p>You are already signed up to volunteer for this project!</p>
+
+        <form
+          action="/projects/remove-volunteer/<%= project.project_id %>"
+          method="POST"
+        >
+          <button type="submit">Remove My Signup</button>
+        </form>
+
+      <% } else { %>
+        <p>Would you like to help with this service project?</p>
+
+        <form
+          action="/projects/<%= project.project_id %>/volunteer"
+          method="POST"
+        >
+          <button type="submit">Volunteer for This Project</button>
+        </form>
+      <% } %>
+
+    <% } else { %>
+      <p>
+        Please <a href="/account/login">log in</a> to volunteer for this project.
+      </p>
+    <% } %>
+  </section>
+
+  <section class="page-intro">
     <h2>Project Categories</h2>
   </section>
 

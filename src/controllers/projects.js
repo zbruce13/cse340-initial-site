@@ -18,6 +18,12 @@ import {
   getOrganizations,
 } from "../models/organizations.js";
 
+import {
+  addVolunteer,
+  removeVolunteer,
+  isVolunteer,
+} from "../models/volunteers.js";
+
 // Display the next five upcoming projects
 const buildProjects = async (req, res, next) => {
   try {
@@ -46,11 +52,63 @@ const buildProjectDetails = async (req, res, next) => {
 
     const categories = await getCategoriesByProjectId(projectId);
 
+    let userIsVolunteer = false;
+
+    if (req.session.user) {
+      userIsVolunteer = await isVolunteer(
+        req.session.user.user_id,
+        projectId
+      );
+    }
+
     res.render("project", {
       title: project.project_name,
       project,
       categories,
+      isVolunteer: userIsVolunteer,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Add the logged-in user as a project volunteer
+const addVolunteerToProject = async (req, res, next) => {
+  try {
+    const projectId = req.params.id;
+    const project = await getProjectById(projectId);
+
+    if (!project) {
+      return res.status(404).render("errors/404", {
+        title: "Page Not Found",
+      });
+    }
+
+    await addVolunteer(req.session.user.user_id, projectId);
+
+    req.flash("success", "You signed up to volunteer for this project!");
+    res.redirect(`/projects/${projectId}`);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Remove the logged-in user from a project's volunteer list
+const removeVolunteerFromProject = async (req, res, next) => {
+  try {
+    const projectId = req.params.id;
+    const project = await getProjectById(projectId);
+
+    if (!project) {
+      return res.status(404).render("errors/404", {
+        title: "Page Not Found",
+      });
+    }
+
+    await removeVolunteer(req.session.user.user_id, projectId);
+
+    req.flash("success", "You have been removed from this project.");
+    res.redirect(`/projects/${projectId}`);
   } catch (error) {
     next(error);
   }
@@ -89,7 +147,6 @@ const createNewProject = async (req, res, next) => {
       .array()
       .map((error) => error.msg);
 
-    // Verify that the selected organization actually exists
     if (
       project.organization_id &&
       !organizations.some(
@@ -178,7 +235,6 @@ const updateExistingProject = async (req, res, next) => {
       .array()
       .map((error) => error.msg);
 
-    // Verify that the selected organization actually exists
     if (
       project.organization_id &&
       !organizations.some(
@@ -296,6 +352,8 @@ const updateProjectCategoryAssignments = async (req, res, next) => {
 export {
   buildProjects,
   buildProjectDetails,
+  addVolunteerToProject,
+  removeVolunteerFromProject,
   buildNewProject,
   createNewProject,
   buildEditProject,

@@ -5,6 +5,8 @@ import { body } from "express-validator";
 import {
   buildProjects,
   buildProjectDetails,
+  addVolunteerToProject,
+  removeVolunteerFromProject,
   buildNewProject,
   createNewProject,
   buildEditProject,
@@ -13,7 +15,10 @@ import {
   updateProjectCategoryAssignments,
 } from "../controllers/projects.js";
 
-import { requireRole } from "../middleware/auth.js";
+import {
+  requireLogin,
+  requireRole,
+} from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -85,6 +90,16 @@ router.post(
   requireRole("admin"),
   projectValidation,
   updateExistingProject
+);
+
+// Volunteer for a project (logged-in users only)
+router.post("/:id/volunteer", requireLogin, addVolunteerToProject);
+
+// Remove volunteer signup (logged-in users only)
+router.post(
+  "/remove-volunteer/:id",
+  requireLogin,
+  removeVolunteerFromProject
 );
 
 // Project details

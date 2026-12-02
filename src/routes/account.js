@@ -1,3 +1,4 @@
+
 import express from "express";
 import { body } from "express-validator";
 
@@ -9,6 +10,7 @@ import {
   logoutAccount,
 } from "../controllers/account.js";
 
+import { getVolunteerProjects } from "../models/volunteers.js";
 import { requireLogin } from "../middleware/auth.js";
 
 const router = express.Router();
@@ -61,11 +63,20 @@ router.get("/login", buildLogin);
 router.post("/login", loginValidation, loginAccount);
 
 // Dashboard
-router.get("/", requireLogin, (req, res) => {
-  res.render("account", {
-    title: "Dashboard",
-    user: req.session.user,
-  });
+router.get("/", requireLogin, async (req, res, next) => {
+  try {
+    const volunteerProjects = await getVolunteerProjects(
+      req.session.user.user_id
+    );
+
+    res.render("account", {
+      title: "Dashboard",
+      user: req.session.user,
+      volunteerProjects,
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Logout

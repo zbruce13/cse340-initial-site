@@ -1,3 +1,4 @@
+
 -- ORGANIZATIONS TABLE
 CREATE TABLE IF NOT EXISTS organizations (
     organization_id SERIAL PRIMARY KEY,
@@ -44,6 +45,17 @@ CREATE TABLE IF NOT EXISTS project_categories (
     category_id INTEGER NOT NULL REFERENCES categories(category_id)
         ON DELETE CASCADE,
     PRIMARY KEY (project_id, category_id)
+);
+
+
+-- PROJECT VOLUNTEERS RELATIONSHIP TABLE
+CREATE TABLE IF NOT EXISTS project_volunteers (
+    user_id INTEGER NOT NULL REFERENCES users(user_id)
+        ON DELETE CASCADE,
+    project_id INTEGER NOT NULL REFERENCES projects(project_id)
+        ON DELETE CASCADE,
+    signup_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, project_id)
 );
 
 
