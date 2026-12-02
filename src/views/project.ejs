@@ -7,17 +7,19 @@
     <h1><%= project.project_name %></h1>
     <p><%= project.description || "No description available." %></p>
 
-    <p>
-      <a href="/projects/edit/<%= project.project_id %>">
-        Edit Project
-      </a>
-    </p>
+    <% if (currentUser && currentUser.user_role === "admin") { %>
+      <p>
+        <a href="/projects/edit/<%= project.project_id %>">
+          Edit Project
+        </a>
+      </p>
 
-    <p>
-      <a href="/projects/edit-project-categories/<%= project.project_id %>">
-        Edit Project Categories
-      </a>
-    </p>
+      <p>
+        <a href="/projects/edit-project-categories/<%= project.project_id %>">
+          Edit Project Categories
+        </a>
+      </p>
+    <% } %>
   </section>
 
   <section class="card-grid">

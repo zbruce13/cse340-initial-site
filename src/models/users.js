@@ -1,7 +1,8 @@
 
 import pool from "./database.js";
 
-export async function getAllUsers() {
+// Get all registered users
+export const getAllUsers = async () => {
   const result = await pool.query(`
     SELECT user_id, user_name, user_email, user_role
     FROM users
@@ -9,18 +10,20 @@ export async function getAllUsers() {
   `);
 
   return result.rows;
-}
+};
 
-export async function getUserByEmail(email) {
+// Get one user by email
+export const getUserByEmail = async (email) => {
   const result = await pool.query(
     `SELECT * FROM users WHERE user_email = $1`,
     [email]
   );
 
   return result.rows[0];
-}
+};
 
-export async function registerUser(name, email, hashedPassword) {
+// Register a new user
+export const registerUser = async (name, email, hashedPassword) => {
   const result = await pool.query(
     `INSERT INTO users (user_name, user_email, user_password)
      VALUES ($1, $2, $3)
@@ -29,4 +32,4 @@ export async function registerUser(name, email, hashedPassword) {
   );
 
   return result.rows[0];
-}
+};

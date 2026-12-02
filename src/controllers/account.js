@@ -8,25 +8,25 @@ import {
 } from "../models/users.js";
 
 // Display login page
-export function buildLogin(req, res) {
+export const buildLogin = (req, res) => {
   res.render("login", {
     title: "Login",
     errors: [],
   });
-}
+};
 
 // Display registration page
-export function buildRegister(req, res) {
+export const buildRegister = (req, res) => {
   res.render("register", {
     title: "Register",
     errors: [],
     user_name: "",
     user_email: "",
   });
-}
+};
 
 // Register a new user
-export async function registerAccount(req, res, next) {
+export const registerAccount = async (req, res, next) => {
   const name = req.body.user_name || "";
   const email = (req.body.user_email || "").trim().toLowerCase();
   const password = req.body.user_password || "";
@@ -64,10 +64,10 @@ export async function registerAccount(req, res, next) {
   } catch (error) {
     next(error);
   }
-}
+};
 
 // Log in
-export async function loginAccount(req, res, next) {
+export const loginAccount = async (req, res, next) => {
   const email = (req.body.user_email || "").trim().toLowerCase();
   const password = req.body.user_password || "";
 
@@ -110,13 +110,13 @@ export async function loginAccount(req, res, next) {
   } catch (error) {
     next(error);
   }
-}
+};
 
 // Log out
-export function logoutAccount(req, res, next) {
+export const logoutAccount = (req, res, next) => {
   req.session.destroy((error) => {
     if (error) return next(error);
     res.clearCookie("connect.sid");
     res.redirect("/");
   });
-}
+};

@@ -1,3 +1,4 @@
+
 <%- include('partials/header', { title: title }) %>
 
 <main class="page-content">
@@ -5,6 +6,12 @@
     <p class="eyebrow">Our community partners</p>
     <h1><%= organization.organization_name %></h1>
     <p><%= organization.description || "No description available." %></p>
+
+    <% if (currentUser && currentUser.user_role === "admin") { %>
+      <a class="button" href="/organizations/edit/<%= organization.organization_id %>">
+        Edit Organization
+      </a>
+    <% } %>
   </section>
 
   <section class="card-grid">
